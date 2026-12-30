@@ -1,0 +1,215 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Window x:Class="STPuzzle.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:STPuzzle"
+ Title="S.T Puzzle Solver" Height="818" Width="1140" MinHeight="672" MinWidth="910" WindowStartupLocation="CenterScreen"
+ Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI Variable Text, Microsoft YaHei UI" FontSize="14"
+ UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" WindowStyle="None"
+ Loaded="OnLoaded" Closed="OnClosed" PreviewKeyDown="KeyInput" AllowDrop="True" Drop="FileDrop">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="55" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <Grid x:Name="Frame" Background="{DynamicResource Page}">
+  <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition/></Grid.RowDefinitions>
+  <Grid Margin="27,0,16,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Image Source="puzzle.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <TextBlock Margin="12,-2,0,0" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" Text="S.T Puzzle Solver"/>
+   </StackPanel>
+   <StackPanel WindowChrome.IsHitTestVisibleInChrome="True" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+    <Button Style="{StaticResource glyph}" Content="&#xE9D5;" ToolTip="USPI 通信日志" Click="ShowLog"/>
+    <Button x:Name="Dark" Style="{StaticResource glyph}" Content="&#xE708;" ToolTip="切换明暗主题" Click="Theme"/>
+    <Button Style="{StaticResource glyph}" Content="&#xE897;" ToolTip="快捷键和使用说明" Click="Help"/>
+    <Border Width="1" Height="20" Background="{DynamicResource Line}" Margin="11,0"/>
+    <Button Style="{StaticResource glyph}" Content="&#xE921;" FontSize="13" Click="Minimize" ToolTip="最小化"/>
+    <Button x:Name="Zoom" Style="{StaticResource glyph}" Content="&#xE922;" FontSize="13" Click="Maximize" ToolTip="最大化"/>
+    <Button Style="{StaticResource glyph}" Content="&#xE8BB;" FontSize="14" Click="Exit" ToolTip="关闭"/>
+   </StackPanel>
+  </Grid>
+  <Grid x:Name="Workspace" Grid.Row="1" Margin="25,0,25,24" MaxWidth="1520">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.58*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*" MinWidth="365" MaxWidth="495"/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource panel}" Padding="22,18,22,16">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="25"/><RowDefinition Height="60"/></Grid.RowDefinitions>
+     <Grid>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+       <ComboBox x:Name="SizeList" Width="116" FontSize="18" FontWeight="SemiBold" SelectionChanged="ResizePuzzle" ToolTip="棋盘阶数"/>
+       <Button Style="{StaticResource glyph}" Content="&#xE790;" Margin="5,0,0,0" Click="Colors" ToolTip="切换棋盘配色"/>
+      </StackPanel>
+      <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+       <Button Style="{StaticResource glyph}" Content="&#xE8C8;" ToolTip="复制当前棋盘  Ctrl+C" Click="CopyBoard"/>
+       <Button Style="{StaticResource plain}" Margin="3,0,10,0" Click="Edit" ToolTip="编辑棋盘  Ctrl+E"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE70F;" Style="{StaticResource ico}"/><TextBlock Text="编辑"/></StackPanel></Button>
+       <Button x:Name="Randomize" Foreground="{DynamicResource InkBlue}" Click="Shuffle" ToolTip="随机生成可解棋盘  Ctrl+R"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B1;" Style="{StaticResource ico}"/><TextBlock Text="打乱"/></StackPanel></Button>
+      </StackPanel>
+     </Grid>
+     <local:BoardView x:Name="Board" Grid.Row="1" Margin="0,14,0,9"/>
+     <Grid Grid.Row="2" Margin="2,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Slider x:Name="Scrub" VerticalAlignment="Center" Minimum="0" Maximum="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Seek" Foreground="{DynamicResource InkBlue}">
+       <Slider.Template><ControlTemplate TargetType="Slider">
+        <Grid Height="22" Background="Transparent">
+         <Border Height="5" CornerRadius="3" Background="{DynamicResource Line}"/>
+         <Track x:Name="PART_Track">
+          <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate><Border Height="5" CornerRadius="3" Background="{DynamicResource InkBlue}"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+          <Track.Thumb><Thumb><Thumb.Template><ControlTemplate><Ellipse Width="14" Height="14" Fill="{DynamicResource InkBlue}"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+          <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge"><RepeatButton.Template><ControlTemplate><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+         </Track>
+        </Grid>
+       </ControlTemplate></Slider.Template>
+      </Slider>
+      <TextBlock x:Name="Progress" Grid.Column="1" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Sub}" FontWeight="Medium"/>
+     </Grid>
+     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,24,0">
+      <Button Style="{StaticResource glyph}" x:Name="First" ToolTip="回到起点  Home" Content="&#xE892;" Click="ToStart"/>
+      <Button Style="{StaticResource glyph}" x:Name="Prev" Content="&#xE76B;" ToolTip="上一步  ←" Click="Back"/>
+      <Button x:Name="Play" Width="52" Height="52" Padding="0" Click="TogglePlay" Background="{DynamicResource Blue}" Foreground="White" FontSize="21" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" ToolTip="播放或暂停  空格" Margin="13,0">
+       <Button.Template><ControlTemplate TargetType="Button"><Grid Width="52" Height="52"><Ellipse Fill="{TemplateBinding Background}"/><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".85"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template>
+      </Button>
+      <Button Style="{StaticResource glyph}" x:Name="Next" Content="&#xE76C;" ToolTip="下一步  →" Click="Forward"/>
+      <Button Style="{StaticResource glyph}" x:Name="Last" Content="&#xE893;" ToolTip="跳到终点  End" Click="ToEnd"/>
+     </StackPanel>
+     <Border Grid.Row="3" HorizontalAlignment="Right" Width="108" Height="40" Background="{DynamicResource Soft}" CornerRadius="12" ToolTip="每秒移动的格数，可直接输入 0.1 ～ 1000">
+      <DockPanel>
+       <Button DockPanel.Dock="Right" Click="RateMenu" Style="{StaticResource glyph}" Width="28" FontSize="11" Content="&#xE70D;" ToolTip="快速选择播放 TPS"/>
+       <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Sub}" Text="TPS" Margin="4,0,0,0"/>
+       <TextBox x:Name="Rate" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" FontWeight="SemiBold" LostKeyboardFocus="CommitRate" GotKeyboardFocus="SelectNumber"/>
+      </DockPanel>
+     </Border>
+    </Grid>
+   </Border>
+   <Grid Grid.Column="2">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="17"/><RowDefinition/></Grid.RowDefinitions>
+    <Border Style="{StaticResource panel}" Padding="22,15,22,16">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,12">
+       <Button DockPanel.Dock="Right" Style="{StaticResource glyph}" Margin="6,0,-7,0" Click="Preferences" Content="&#xE713;" ToolTip="选择其他 USPI 引擎及设置"/>
+       <ComboBox x:Name="Engines" FontSize="16" FontWeight="SemiBold" SelectionChanged="SelectEngine" ToolTip="选择 USPI 引擎"/>
+      </DockPanel>
+      <Grid x:Name="Options">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="77"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="58"/><RowDefinition Height="44"/><RowDefinition Height="53"/></Grid.RowDefinitions>
+       <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Sub}" Text="模型"/>
+       <DockPanel Grid.Column="1">
+        <Button x:Name="Manage" DockPanel.Dock="Right" Style="{StaticResource glyph}" Margin="4,0,-3,0" Click="Models" Content="&#xE8B7;" ToolTip="模型管理"/>
+        <ComboBox x:Name="ModelList" Height="44" SelectionChanged="Changed"/>
+       </DockPanel>
+       <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Sub}" Grid.Row="1" Text="计算方式"/>
+       <Border Grid.Row="1" Grid.Column="1" Height="42" CornerRadius="13" Background="{DynamicResource Soft}" Padding="3">
+        <UniformGrid Rows="1">
+         <Button x:Name="Cpu" Height="36" Content="CPU" Click="OnCPU"/>
+         <Button x:Name="Gpu" Height="36" Content="GPU" Click="OnGPU" ToolTip="显卡批量推理，CPU 协同搜索及校验"/>
+        </UniformGrid>
+       </Border>
+       <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Sub}" Grid.Row="2" Text="设备"/>
+       <ComboBox x:Name="DeviceList" Grid.Row="2" Grid.Column="1" Height="44" FontSize="13" SelectionChanged="Changed"/>
+       <TextBlock Grid.Row="3" VerticalAlignment="Center" Foreground="{DynamicResource Sub}" Margin="0,6,0,0" Text="时间上限"/>
+       <Grid Grid.Row="3" Grid.Column="1" Margin="0,7,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="96"/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource Soft}" Height="38" CornerRadius="12" Padding="3">
+         <UniformGrid Rows="1" x:Name="Presets"/>
+        </Border>
+        <Border x:Name="LimitBox" Grid.Column="1" Margin="6,0,0,0" Height="38" CornerRadius="12" Background="{DynamicResource Soft}" BorderThickness="1" BorderBrush="Transparent" ToolTip="可输入毫秒数，0 表示不限时">
+         <DockPanel Margin="5,0,8,0">
+          <TextBlock DockPanel.Dock="Right" Text="ms" FontSize="12" Foreground="{DynamicResource Sub}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+          <TextBox x:Name="Limit" FontSize="13" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" TextChanged="LimitChanged" GotKeyboardFocus="SelectNumber"/>
+         </DockPanel>
+        </Border>
+        <TextBlock x:Name="NoLimit" Visibility="Collapsed" Grid.ColumnSpan="2" Text="引擎不支持限时" VerticalAlignment="Center" Foreground="{DynamicResource Sub}" Background="{DynamicResource Card}" Padding="0,12"/>
+       </Grid>
+      </Grid>
+      <Button x:Name="Solve" FontSize="16" FontWeight="SemiBold" Height="48" Foreground="White" Background="{DynamicResource Blue}" Margin="0,11,0,0" Click="Run" ToolTip="开始或停止求解  Enter">
+       <StackPanel Orientation="Horizontal"><TextBlock x:Name="SolveIcon" Style="{StaticResource ico}" Text="&#xE945;"/><TextBlock x:Name="SolveLabel" Text="开始求解"/></StackPanel>
+      </Button>
+     </StackPanel>
+    </Border>
+    <Border Grid.Row="2" Style="{StaticResource panel}" Padding="22,15,22,20">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="60"/><RowDefinition Height="32"/><RowDefinition Height="52"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Sub}" x:Name="Elapsed" VerticalAlignment="Center"/>
+       <StackPanel Orientation="Horizontal">
+        <TextBlock Text="求解结果" Style="{StaticResource h}"/>
+        <ComboBox x:Name="Solutions" Width="108" Margin="12,0,0,0" Height="33" Visibility="Collapsed" SelectionChanged="ChoosePath" ToolTip="切换等长路径"/>
+       </StackPanel>
+      </DockPanel>
+      <StackPanel Grid.Row="1" Orientation="Horizontal">
+       <TextBlock x:Name="Steps" Text="—" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="42" FontWeight="Bold" Margin="0,-6,0,0"/>
+       <TextBlock Text="步" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="17" Margin="7,10,14,0"/>
+       <Border x:Name="Badge" CornerRadius="9" Padding="11,5" VerticalAlignment="Center" Background="{DynamicResource Soft}"><TextBlock x:Name="State" Text="等待求解" Foreground="{DynamicResource Sub}" FontWeight="Medium" FontSize="13"/></Border>
+      </StackPanel>
+      <DockPanel Grid.Row="2">
+       <Button DockPanel.Dock="Right" x:Name="SeedButton" Style="{StaticResource plain}" Padding="5,0" Height="30" Click="Seed" Content="导入路径" ToolTip="继承一条已有解"/>
+       <TextBlock x:Name="Range" VerticalAlignment="Center" Foreground="{DynamicResource Sub}"/>
+      </DockPanel>
+      <Grid Grid.Row="3">
+       <Border Height="1" VerticalAlignment="Top" Margin="0,6,0,0" Background="{DynamicResource Line}"/>
+       <ComboBox x:Name="PathMode" Width="163" HorizontalAlignment="Left" Height="34" Margin="0,10,0,0" SelectionChanged="FormatPath" ToolTip="空格移动方向与复制格式"/>
+       <Button x:Name="Copy" Style="{StaticResource plain}" HorizontalAlignment="Right" Margin="0,10,-7,0" Click="CopyPath" ToolTip="复制 UDLR 路径"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource ico}" Text="&#xE8C8;"/><TextBlock Text="复制路径"/></StackPanel></Button>
+      </Grid>
+      <ScrollViewer x:Name="PathScroll" Grid.Row="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+       <ScrollViewer.Resources>
+        <Style TargetType="ScrollBar">
+         <Setter Property="Width" Value="10"/>
+         <Setter Property="Template">
+          <Setter.Value>
+           <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+             <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0"/></Track.DecreaseRepeatButton>
+             <Track.Thumb>
+              <Thumb Cursor="Hand">
+               <Thumb.Template>
+                <ControlTemplate TargetType="Thumb"><Border Margin="4,2,0,2" Background="{DynamicResource Sub}" Opacity="0.42" CornerRadius="3"/></ControlTemplate>
+               </Thumb.Template>
+              </Thumb>
+             </Track.Thumb>
+             <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0"/></Track.IncreaseRepeatButton>
+            </Track>
+           </ControlTemplate>
+          </Setter.Value>
+         </Setter>
+        </Style>
+       </ScrollViewer.Resources>
+       <local:MoveView x:Name="Moves"/>
+      </ScrollViewer>
+      <TextBlock Grid.Row="4" TextAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" x:Name="Hint" Foreground="{DynamicResource Sub}"/>
+     </Grid>
+    </Border>
+   </Grid>
+  </Grid>
+  <Border Grid.RowSpan="2" Background="#66141F3A" x:Name="Shade" Visibility="Collapsed">
+   <Border Style="{StaticResource panel}" Padding="26" Width="510" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <StackPanel>
+     <DockPanel Margin="0,0,0,14"><Button DockPanel.Dock="Right" Style="{StaticResource glyph}" Content="&#xE8BB;" Click="Dismiss"/><TextBlock Style="{StaticResource h}" x:Name="DialogTitle"/></DockPanel>
+     <TextBlock x:Name="Description" TextWrapping="Wrap" LineHeight="25" Foreground="{DynamicResource Sub}" Margin="0,0,0,13"/>
+     <StackPanel x:Name="SettingsTools" Visibility="Collapsed">
+      <Button x:Name="Browse" Click="BrowseEngine" Content="载入其他 USPI 引擎…" Foreground="{DynamicResource InkBlue}" Margin="0,0,0,14"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="0"/><RowDefinition Height="48"/><RowDefinition Height="48"/></Grid.RowDefinitions>
+       <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="最多返回路径数"/>
+       <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Count"/>
+       <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="棋盘配色"/>
+       <ComboBox Grid.Row="2" Grid.Column="1" x:Name="Palette"/>
+      </Grid>
+      <CheckBox x:Name="Motion" Foreground="{DynamicResource Ink}" Margin="0,14,0,0" Content="播放时平滑移动"/>
+      <CheckBox x:Name="Record" Foreground="{DynamicResource Ink}" Margin="0,14,0,0" Content="记录本次运行的 USPI 通信日志"/>
+      <Button Margin="0,18,0,0" Background="{DynamicResource Blue}" Foreground="White" HorizontalAlignment="Right" Click="SavePreferences" Content="保存设置"/>
+     </StackPanel>
+     <StackPanel x:Name="LogTools" Visibility="Collapsed">
+      <CheckBox x:Name="LogToggle" Content="记录通信日志" Foreground="{DynamicResource Ink}" Click="ToggleLog" Margin="0,0,0,10"/>
+      <TextBox x:Name="LogText" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="325" FontSize="12" FontFamily="Consolas" Background="{DynamicResource Soft}" Foreground="{DynamicResource Ink}" Padding="10" BorderThickness="0"/>
+      <StackPanel Margin="0,14,0,0" Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="清空" Click="ClearLog"/><Button Margin="12,0,0,0" Content="复制日志" Click="CopyLog"/></StackPanel>
+     </StackPanel>
+     <StackPanel x:Name="EditTools">
+      <TextBox x:Name="Input" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="177" MaxHeight="310" AcceptsReturn="True" FontFamily="Cascadia Mono, Consolas" FontSize="17" Padding="13" Background="{DynamicResource Soft}" BorderThickness="0" Foreground="{DynamicResource Ink}"/>
+      <TextBlock x:Name="Error" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#DF5339"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+       <Button Style="{StaticResource plain}" Content="从剪贴板粘贴" Click="Paste"/><Button x:Name="ApplyButton" Margin="10,0,0,0" Background="{DynamicResource Blue}" Foreground="White" Content="应用棋盘" Click="Apply"/>
+      </StackPanel>
+     </StackPanel>
+     <StackPanel x:Name="ModelTools" Visibility="Collapsed">
+      <ListBox x:Name="Installed" Background="{DynamicResource Soft}" Foreground="{DynamicResource Ink}" BorderThickness="0" MaxHeight="220" Padding="8" FontSize="16" Margin="0,0,0,18" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="ExportButton" Content="导出所选模型" Click="Export" Margin="0,0,10,0"/><Button x:Name="FolderButton" Content="从文件夹载入" Click="ImportFolder" Margin="0,0,10,0"/><Button x:Name="ImportButton" Content="载入自定义模型" Foreground="White" Background="{DynamicResource Blue}" Click="Import"/></StackPanel>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Border>
+  <Border x:Name="ToastBox" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,32" Grid.Row="1" Background="#ED19233E" Padding="18,11" CornerRadius="15" MaxWidth="620"><TextBlock x:Name="ToastText" Foreground="White" TextWrapping="Wrap"/></Border>
+ </Grid>
+</Window>
