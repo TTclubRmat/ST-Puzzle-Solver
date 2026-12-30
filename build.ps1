@@ -74,7 +74,7 @@ try {
         try {
             $zip = [IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
             try {
-                foreach ($file in 'LICENSE','README.md','NOTICE.md','engines.lock.json') {
+                foreach ($file in 'LICENSE','README.md','README.en.md','NOTICE.md','engines.lock.json') {
                     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $PWD.Path $file),$file) | Out-Null
                 }
                 $binary = 'S.T Puzzle Solver.exe'

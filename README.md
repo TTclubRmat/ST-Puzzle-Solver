@@ -1,10 +1,12 @@
 # S.T Puzzle Solver
 
+**简体中文** · [English](README.en.md)
+
 **数字华容道桌面求解器** · Windows x64 · WPF · [USPI 1.0](https://github.com/TTclubRmat/USPI)
 
-编辑棋盘、切换引擎、比较等长路线，并逐步回放解法。完整便携包内置 [Stellar Tide Engine 5.5 和 5.4](https://github.com/TTclubRmat/Stellar-Tide-Engine)。界面和引擎是独立进程，兼容其他 USPI 引擎。
+你可以编辑棋盘、切换引擎、比较等长路线，并逐步回放解法。界面使用简体中文。完整便携包内置 [Stellar Tide Engine 5.5 和 5.4](https://github.com/TTclubRmat/Stellar-Tide-Engine)。界面和引擎是独立进程，兼容其他 USPI 引擎。
 
-**[下载完整便携版](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/download/v1.0.0/ST-Puzzle-Solver-win-x64.zip)** · [仅下载 GUI](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/download/v1.0.0/ST-Puzzle-Solver-GUI-win-x64.zip) · [发行说明与校验值](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/tag/v1.0.0) · [English](#english)
+**[下载完整便携版](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/download/v1.0.0/ST-Puzzle-Solver-win-x64.zip)** · [仅下载 GUI](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/download/v1.0.0/ST-Puzzle-Solver-GUI-win-x64.zip) · [发行说明与校验值](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/tag/v1.0.0)
 
 ![本地 5×5 棋盘、引擎选择与压缩路径](https://raw.githubusercontent.com/TTclubRmat/ST-Puzzle-Solver/v1.0.0/docs/preview.png)
 
@@ -23,7 +25,7 @@
 - 播放栏可输入 0.1～1000 TPS，或选择预设。TPS 为每秒移动格数。高于刷新率时允许跳帧，完整路线及单步操作不丢步。
 
 <details>
-<summary>示例：一盘棋的两条 6 步最短路线</summary>
+<summary>同一盘棋的两条 6 步最短路线</summary>
 
 ![两条 6 步最短路线的切换界面](https://raw.githubusercontent.com/TTclubRmat/ST-Puzzle-Solver/v1.0.0/docs/multi.png)
 
@@ -68,21 +70,17 @@ pwsh -File ./build.ps1
 脚本构建自包含的 WPF 程序，下载 [engines.lock.json](engines.lock.json) 指定的官方引擎包并验证 SHA-256，输出两种 ZIP 和 `dist/SHA256SUMS`。源代码树不存放重复的预编译引擎。完整发行包可离线使用。
 
 ```powershell
-# Build only the GUI
+# 仅构建界面
 pwsh -File ./build.ps1 -GuiOnly
 
-# Use already downloaded, unmodified release archives
+# 使用已下载且未经修改的官方引擎包
 pwsh -File ./build.ps1 -EnginePackages ./packages
 
-# Test with a directory containing the USPI BFS reference engine
+# 指定 USPI BFS 参考引擎的目录并进行测试
 pwsh -File ./build.ps1 -TestBfs ./Bfs
 ```
 
 如需自行编译引擎，请使用 [Stellar Tide 源码](https://github.com/TTclubRmat/Stellar-Tide-Engine/tree/v5.5.0)，然后从 GUI 的设置中选择生成的 EXE。测试所用 BFS 程序见 [USPI 开发套件](https://github.com/TTclubRmat/USPI/releases/tag/v1.0.0)。测试会在 `out/` 的临时副本内验证模型导入、停止、路线继承、多解、TPS、时间、日志及第三方矩形棋盘。
-
-## English
-
-S.T Puzzle Solver is a Windows desktop client for sliding puzzles. The [portable bundle](https://github.com/TTclubRmat/ST-Puzzle-Solver/releases/latest) ships both Stellar Tide engines, with the interface in Simplified Chinese. Extract the ZIP and run `S.T Puzzle Solver.exe`. Use the gear button to select another USPI executable. Model support, dimensions and analysis limits are negotiated per engine. To build from source, run `pwsh -File ./build.ps1` with the .NET 10 SDK.
 
 ## 许可
 
